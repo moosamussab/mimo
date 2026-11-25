@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Money Tracker</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1116" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Money">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* Money Tracker — standalone build (GitHub Pages + Google Sheets via Apps Script)
+   VOICE: calm, quick, personal money tool — thumb-first, no clutter.
+   IDEA: a transit map of the month — each category is a coloured line, each purchase a stop.
+   PICTURE: the add form up top, then the month's total and one thick coloured "line" split by category.
+   COLOUR and TYPE: white / night #0e1116, metro line colours per category, black ink; Figtree 800 + Figtree.
+   LAYOUT: one column, max 640px: add → month total → categories → entries → backup. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#111318,#eef1f5);--mute:light-dark(#5b6270,#9aa3b2);--line:light-dark(#e5e7eb,#262b36);--card:light-dark(#f4f5f7,#171b23);--acc:light-dark(#0a5cff,#5b8cff);--ok:light-dark(#00804a,#3fd08a);--warn:light-dark(#9a6a00,#ffc83d);--bad:light-dark(#c11f19,#ff6b66)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:640px;margin:0 auto}
+.band{padding:20px max(4vw,16px)}
+h1{font-size:32px;line-height:1.05;font-weight:800;margin:0}
+h2{font-size:20px;margin:0;font-weight:700;text-align:center}
+h3{font-size:13px;font-weight:700;color:var(--mute);margin:0 0 10px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-bottom:4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.tabs{display:inline-flex;background:var(--card);border-radius:14px;padding:4px;gap:4px}
+.tabs button{min-height:44px;padding:0 16px;border:0;border-radius:10px;background:none;font-weight:800;font-size:18px;color:var(--mute)}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+:root[data-tab=in]{--acc:light-dark(#00804a,#3fd08a);--onacc:light-dark(#fff,#06130c)}
+
+.pill{font-size:13px;font-weight:700;padding:6px 12px;border-radius:99px;background:var(--card);white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.pill::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.pill.ok{color:var(--ok)}.pill.warn{color:var(--warn)}.pill.bad{color:var(--bad)}
+form{display:grid;gap:12px;background:var(--card);border-radius:20px;padding:16px}
+.amt{display:flex;align-items:baseline;gap:10px;border-bottom:2px solid var(--line);padding-bottom:6px}
+.amt span{font-weight:800;color:var(--mute);font-size:18px}
+.amt input{flex:1;width:100%;border:0;background:none;font-size:40px;font-weight:800;padding:0;outline:none}
+.amt:focus-within{border-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:40px;padding:0 14px 0 10px;border-radius:99px;border:2px solid var(--line);background:var(--bg);font-size:15px;font-weight:500;display:inline-flex;align-items:center;gap:8px}
+.chips button::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--k)}
+.chips button[aria-checked=true]{background:var(--k);border-color:var(--k);color:#fff;font-weight:700}
+.chips button[aria-checked=true]::before{background:#fff}
+.field{width:100%;min-height:48px;border:2px solid var(--line);border-radius:12px;background:var(--bg);padding:0 14px;font-size:16px}
+.field:focus{border-color:var(--acc);outline:none}
+.row{display:flex;gap:10px;align-items:center}.row.wrapr{flex-wrap:wrap}
+.row .field{flex:1}
+.primary{min-height:48px;padding:0 26px;border:0;border-radius:12px;background:var(--acc);color:var(--onacc,#fff);font-weight:800;font-size:17px}
+.ghost{min-height:44px;padding:0 16px;border:2px solid var(--line);border-radius:12px;background:var(--bg);font-weight:700;font-size:15px}
+.danger{color:var(--bad)}
+.err{color:var(--bad);font-size:14px;margin:0;min-height:0}.err:empty{display:none}
+.mnav{display:grid;grid-template-columns:44px 1fr 44px;align-items:center}
+.mnav button{width:44px;height:44px;border-radius:50%;border:0;background:var(--card);font-size:22px;font-weight:700}
+.total{text-align:center;margin:14px 0 2px;font-weight:800;line-height:1}
+.total .cur{font-size:20px;color:var(--mute)}
+.total b{font-size:clamp(40px,12vw,56px);white-space:nowrap}
+.sub{text-align:center;color:var(--mute);margin:6px 0 16px;font-size:15px}
+.tline{display:flex;height:14px;border-radius:99px;overflow:hidden;background:var(--line);gap:2px}
+.tline i{background:var(--k);flex:var(--f) 1 0}
+.cats{display:grid;gap:4px;margin-top:14px}
+.cat{display:grid;grid-template-columns:12px minmax(0,9em) 1fr auto 3em;gap:10px;align-items:center;min-height:36px;font-size:15px}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--k)}
+.bar{height:8px;background:var(--card);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--k);border-radius:99px}
+.cv{font-weight:700;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cp{color:var(--mute);text-align:right;font-size:13px}
+.day{display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:var(--mute);margin:16px 0 4px;padding:0 4px}
+.ent{display:grid;grid-template-columns:12px 1fr auto;gap:12px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:10px 4px;border-bottom:1px solid var(--line);min-height:56px}
+.ent:active{background:var(--card)}
+.ent .d{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ent small{display:block;color:var(--mute);font-size:13px}
+.ent .a{font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ent .p{color:var(--warn);font-weight:700}
+.empty{color:var(--mute);text-align:center;padding:28px 0;margin:0}
+.backup p{margin:0 0 12px;color:var(--mute);font-size:15px}
+.note{font-size:14px!important;color:var(--ink)!important;margin-top:10px!important}.note:empty{display:none}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:9}
+.sheet[hidden]{display:none}
+.sheet form{width:100%;max-width:640px;border-radius:22px 22px 0 0;padding:20px max(4vw,16px) calc(28px + env(safe-area-inset-bottom));background:var(--bg)}
+.sheet .row{justify-content:space-between}
+.lbl{display:grid;gap:6px;font-size:14px;font-weight:700;color:var(--mute)}
+.okmsg{color:var(--ok);font-size:14px;margin:0}.okmsg:empty{display:none}
+a.ghost{display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)}
+.banner{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;border:2px dashed var(--line);border-radius:16px;padding:12px 14px}
+.banner span{color:var(--mute);font-size:14px;grid-column:1}.banner button{grid-row:1/3;grid-column:2;min-height:44px;padding:0 18px}
+.pill{border:0;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 10px 10px 18px;border-radius:14px;display:flex;gap:12px;align-items:center;font-weight:600;z-index:10;max-width:calc(100% - 32px)}
+.toast[hidden]{display:none}
+.toast button{background:none;border:0;color:inherit;font-weight:800;text-decoration:underline;min-height:36px;padding:0 8px}
+@media (prefers-reduced-motion:no-preference){.sheet form{animation:up .18s ease-out}@keyframes up{from{transform:translateY(30px);opacity:.6}}}
+@media(max-width:400px){.cat{grid-template-columns:12px minmax(0,7.5em) 1fr auto}.cp{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="band top"><h1 class="sr">Money tracker</h1><div class="tabs" role="tablist" aria-label="View"><button role="tab" data-k="out" aria-selected="true">Spending</button><button role="tab" data-k="in" aria-selected="false">Earnings</button></div><button id="sync" class="pill warn" type="button" aria-label="Sync status, open settings">Connecting…</button></header>
+
+  <section class="band" id="connect" hidden style="padding-bottom:0"><div class="banner"><b>Connect your Google Sheet</b><span>Until then, entries stay on this phone only.</span><button class="primary" type="button" id="openSet">Connect</button></div></section>
+
+  <section class="band">
+    <form id="f" autocomplete="off">
+      <label class="amt"><span>MVR</span><input id="amount" inputmode="decimal" placeholder="0.00" aria-label="Amount in MVR"></label>
+      <div class="chips" id="chips" role="radiogroup" aria-label="Category"></div>
+      <input id="desc" class="field" maxlength="80" placeholder="What was it? (e.g. lunch, taxi)" aria-label="Description">
+      <div class="row"><input id="date" class="field" type="date" aria-label="Date"><button class="primary" type="submit">Add</button></div>
+      <p class="err" id="ferr"></p>
+    </form>
+  </section>
+
+  <section class="band">
+    <div class="mnav"><button id="prev" aria-label="Previous month">‹</button><h2 id="mlabel"></h2><button id="next" aria-label="Next month">›</button></div>
+    <div class="total"><span class="cur">MVR</span> <b id="total">0.00</b></div>
+    <p class="sub" id="sub"></p>
+    <div class="tline" id="tline"></div>
+    <div class="cats" id="cats"></div>
+  </section>
+
+  <section class="band"><h3>Entries</h3><div id="list"></div></section>
+
+  <section class="band backup">
+    <h3>Backup &amp; connection</h3>
+    <p id="bstat"></p>
+    <div class="row wrapr">
+      <button class="ghost" id="exM">Export this month</button>
+      <button class="ghost" id="exA">Export everything</button>
+      <button class="ghost" id="cp">Copy as CSV</button>
+      <button class="ghost" id="setBtn">Google Sheet settings</button>
+      <a class="ghost" id="sheetLink" target="_blank" rel="noopener" hidden>Open my Google Sheet</a>
+    </div>
+    <p class="note" id="bnote"></p>
+  </section>
+</div>
+
+<div class="sheet" id="sheet" hidden>
+  <form id="ef" autocomplete="off">
+    <h3>Edit entry</h3>
+    <label class="amt"><span>MVR</span><input id="eAmt" inputmode="decimal" aria-label="Amount in MVR"></label>
+    <div class="chips" id="eChips" role="radiogroup" aria-label="Category"></div>
+    <input id="eDesc" class="field" maxlength="80" placeholder="Description" aria-label="Description">
+    <input id="eDate" class="field" type="date" aria-label="Date">
+    <p class="err" id="eerr"></p>
+    <div class="row"><button type="button" class="ghost danger" id="eDel">Delete</button><span class="row"><button type="button" class="ghost" id="eCancel">Cancel</button><button class="primary" type="submit">Save</button></span></div>
+  </form>
+</div>
+<div class="sheet" id="setSheet" hidden>
+  <form id="sf" autocomplete="off">
+    <h3>Google Sheet connection</h3>
+    <label class="lbl">Web app URL<input id="sUrl" class="field" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec"></label>
+    <label class="lbl">Secret key<input id="sKey" class="field" autocapitalize="off" spellcheck="false"></label>
+    <p class="err" id="serr"></p><p class="okmsg" id="sok"></p>
+    <div class="row"><button type="button" class="ghost danger" id="sOff">Disconnect</button><span class="row"><button type="button" class="ghost" id="sCancel">Close</button><button class="primary" type="submit" id="sSave">Connect</button></span></div>
+  </form>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+{
+const CATS_OUT=[["Food & Drinks","#e6261f"],["Groceries & Home","#00a05a"],["Transport","#0a5cff"],["Bills","#e0a000"],["Subscriptions","#5b4bdb"],["Shopping","#c2369b"],["Health & Care","#00a3ad"],["Fun & Travel","#ff6f3c"],["Other","#6b7280"]];
+const LEGACY={"Food":"Food & Drinks","Groceries":"Groceries & Home","Health":"Health & Care","Entertainment":"Fun & Travel"};
+const norm=c=>LEGACY[c]||c;
+const CATS_IN=[["Salary","#00a05a"],["Freelance","#0a5cff"],["Gifts","#ff6f3c"],["Refunds","#00a3ad"],["Other","#6b7280"]];
+const catsFor=k=>k==="in"?CATS_IN:CATS_OUT, hasCat=(k,c)=>catsFor(k).some(x=>x[0]===c);
+const COL=Object.fromEntries([...CATS_OUT,...CATS_IN]), colr=c=>COL[c]||"#6b7280";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const today=()=>ymd(new Date());
+const fmt=n=>(+n||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+let rows=ls.get("mt.cache",{}), queue=ls.get("mt.queue",[]);
+let errMsg="", toastT=null, cfg=ls.get("mt.cfg",null), syncing=false, netDown=false, lastOk=0, syncT=null, sheetUrl=ls.get("mt.sheetUrl","");
+let month=today().slice(0,7), tab=ls.get("sp.tab","out")==="in"?"in":"out", editId=null, editCat=null;
+const catBy={out:norm(ls.get("sp.lastCat","Food & Drinks")),in:ls.get("sp.lastCatIn","Salary")};
+if(!hasCat("out",catBy.out))catBy.out="Food & Drinks";if(!hasCat("in",catBy.in))catBy.in="Salary";
+
+const persist=()=>{ls.set("mt.cache",rows);ls.set("mt.queue",queue)};
+const pendingIds=()=>new Set(queue.map(o=>o.id));
+const all=()=>{const m={...rows};for(const o of queue){if(o.t==="set")m[o.id]=o.data;else delete m[o.id]}return Object.entries(m).map(([id,d])=>({id,...d,kind:d&&d.kind==="in"?"in":"out",category:norm(d&&d.category)})).filter(r=>r&&typeof r.date==="string")};
+const newId=()=>"e"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const amt=v=>{const n=Number(String(v).replace(/,/g,"").trim());return isFinite(n)&&n>0&&n<1e8?Math.round(n*100)/100:null};
+const mLabel=m=>new Date(m+"-01T00:00:00").toLocaleDateString("en-GB",{month:"long",year:"numeric"});
+const shiftM=(m,k)=>{const[y,mo]=m.split("-").map(Number);const d=new Date(y,mo-1+k,1);return d.getFullYear()+"-"+pad(d.getMonth()+1)};
+
+function chips(el,sel,onPick,list){
+  el.innerHTML=list.map(([c,k])=>`<button type="button" role="radio" aria-checked="${c===sel}" data-c="${esc(c)}" style="--k:${k}">${esc(c)}</button>`).join("");
+  el.onclick=e=>{const b=e.target.closest("button[data-c]");if(!b)return;onPick(b.dataset.c);chips(el,b.dataset.c,onPick,list)};
+}
+
+const okUrl=u=>/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u);
+function scheduleSync(ms){clearTimeout(syncT);syncT=setTimeout(sync,ms)}
+async function call(c,ops){
+  const ac=new AbortController(), t=setTimeout(()=>ac.abort(),25000);
+  try{
+    const res=await fetch(c.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({key:c.key,ops}),redirect:"follow",signal:ac.signal});
+    if(!res.ok)throw {code:"http"};
+    let j;try{j=await res.json()}catch(e){throw {code:"bad_response"}}
+    if(!j||!j.ok)throw {code:(j&&j.error)||"bad_response"};
+    return j;
+  }catch(e){if(e&&e.code)throw e;throw {code:"network"}}
+  finally{clearTimeout(t)}
+}
+function takeRows(j){
+  const m={};(Array.isArray(j.rows)?j.rows:[]).forEach(r=>{if(r&&typeof r.id==="string"){const{id,...d}=r;m[id]=d}});
+  rows=m;lastOk=Date.now();
+  if(typeof j.sheetUrl==="string"&&j.sheetUrl.startsWith("https://")){sheetUrl=j.sheetUrl;ls.set("mt.sheetUrl",sheetUrl)}
+}
+async function sync(){
+  if(syncing||!cfg)return;
+  syncing=true;renderStatus();
+  const ops=queue.slice(0,200);let wait=0;
+  try{
+    const j=await call(cfg,ops);
+    queue.splice(0,ops.length);takeRows(j);errMsg="";netDown=false;persist();
+    if(queue.length)wait=500;
+  }catch(e){
+    netDown=e.code==="network";
+    errMsg=e.code==="bad_key"?"Wrong secret key":e.code==="network"?"":"Sync problem";
+    if(queue.length)wait=e.code==="network"?20000:60000;
+  }finally{syncing=false;render();if(wait)scheduleSync(wait)}
+}
+function enqueue(op){queue.push(op);persist();render();scheduleSync(400)}
+
+function renderStatus(){
+  const n=queue.length,on=navigator.onLine!==false;let t,cls;
+  if(!cfg){t=n?`${n} on this phone only`:"Not connected";cls="warn"}
+  else if(errMsg){t=n?`${errMsg} · ${n} kept here`:errMsg;cls="bad"}
+  else if(n){t=(!on||netDown)?`Offline · ${n} waiting`:syncing?`Saving ${n}…`:`${n} waiting`;cls="warn"}
+  else if(netDown||!on){t="Offline";cls="warn"}
+  else if(lastOk){t="All saved";cls="ok"}
+  else{t=!on?"Offline":"Loading…";cls="warn"}
+  const p=$("sync");p.textContent=t;p.className="pill "+cls;
+  $("connect").hidden=!!cfg;
+  const sl=$("sheetLink");if(sheetUrl&&cfg){sl.href=sheetUrl;sl.hidden=false}else sl.hidden=true;
+  $("bstat").textContent=!cfg
+    ?"Not connected to your Google Sheet yet, so entries are only on this phone. Connect it in Google Sheet settings."
+    :n?`${n} change${n>1?"s are":" is"} kept on this phone and will upload to your Google Sheet automatically.`
+    :"Every entry is saved in your Google Sheet. Exports are an extra copy if you want one.";
+}
+
+function render(){
+  const everything=all(), pend=pendingIds(), list=everything.filter(r=>r.kind===tab), sum=a=>a.reduce((s,r)=>s+(+r.amount||0),0);
+  const inM=list.filter(r=>r.date.startsWith(month));
+  const tot=sum(inM);
+  const pm=shiftM(month,-1), ptot=sum(list.filter(r=>r.date.startsWith(pm)));
+  $("mlabel").textContent=mLabel(month);
+  $("next").disabled=month>=today().slice(0,7);$("next").style.opacity=$("next").disabled?.35:1;
+  $("total").textContent=fmt(tot);
+  let sub=`${inM.length} ${inM.length===1?"entry":"entries"}`;
+  if(ptot>0&&inM.length){const d=Math.round((tot-ptot)/ptot*100);sub+=` · ${d>=0?"+":""}${d}% vs ${mLabel(pm).split(" ")[0]}`}
+  $("sub").textContent=sub;
+  const by={};inM.forEach(r=>by[r.category]=(by[r.category]||0)+(+r.amount||0));
+  const arr=Object.entries(by).sort((a,b)=>b[1]-a[1]), max=arr.length?arr[0][1]:1;
+  $("tline").innerHTML=arr.map(([c,v])=>`<i style="--k:${colr(c)};--f:${v}" title="${esc(c)}"></i>`).join("");
+  $("cats").innerHTML=arr.map(([c,v])=>`<div class="cat"><span class="dot" style="--k:${colr(c)}"></span><span>${esc(c)}</span><span class="bar"><i style="width:${(v/max*100).toFixed(1)}%;--k:${colr(c)}"></i></span><span class="cv">${fmt(v)}</span><span class="cp">${tot?Math.round(v/tot*100):0}%</span></div>`).join("");
+  const days={};inM.forEach(r=>(days[r.date]=days[r.date]||[]).push(r));
+  const keys=Object.keys(days).sort().reverse();
+  $("list").innerHTML=keys.length?keys.map(k=>{
+    const items=days[k].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+    const dt=new Date(k+"T00:00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
+    return `<div class="day"><span>${esc(dt)}</span><span>MVR ${fmt(items.reduce((s,r)=>s+(+r.amount||0),0))}</span></div>`+
+      items.map(r=>`<button class="ent" data-id="${esc(r.id)}"><span class="dot" style="--k:${colr(r.category)}"></span><span class="d">${esc(r.desc||r.category)}<small>${esc(r.category)}${pend.has(r.id)?' · <span class="p">not synced yet</span>':""}</small></span><span class="a">${fmt(r.amount)}</span></button>`).join("");
+  }).join(""):`<p class="empty">${tab==="in"?"No earnings":"No spending"} logged for ${esc(mLabel(month))} yet.<br>Add your first one above.</p>`;
+  renderStatus();
+}
+
+let toastUndo=null;
+function toast(msg,undo){
+  const t=$("toast");t.textContent="";const s=document.createElement("span");s.textContent=msg;t.append(s);
+  if(undo){const b=document.createElement("button");b.textContent="Undo";b.onclick=()=>{undo();t.hidden=true};t.append(b)}
+  t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,5000);
+}
+
+/* add */
+function setTab(k){
+  tab=k;ls.set("sp.tab",k);document.documentElement.dataset.tab=k;
+  document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.k===k)));
+  chips($("chips"),catBy[k],c=>{catBy[k]=c},catsFor(k));
+  $("desc").placeholder=k==="in"?"From what? (e.g. November salary)":"What was it? (e.g. lunch, taxi)";
+  $("ferr").textContent="";render();
+}
+document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-k]");if(b&&b.dataset.k!==tab)setTab(b.dataset.k)});
+$("date").value=today();
+$("f").addEventListener("submit",e=>{
+  e.preventDefault();
+  const a=amt($("amount").value);
+  if(!a){$("ferr").textContent="Enter an amount above 0.";$("amount").focus();return}
+  const d=$("date").value||today(), now=Date.now();
+  const cat=catBy[tab];
+  enqueue({t:"set",id:newId(),data:{kind:tab,date:d,amount:a,category:cat,desc:$("desc").value.trim().slice(0,80),createdAt:now,updatedAt:now}});
+  ls.set(tab==="in"?"sp.lastCatIn":"sp.lastCat",cat);
+  $("amount").value="";$("desc").value="";$("ferr").textContent="";
+  if(month!==d.slice(0,7)){month=d.slice(0,7);render()}
+  toast(`Added MVR ${fmt(a)} · ${cat}`);
+});
+
+/* month nav */
+$("prev").onclick=()=>{month=shiftM(month,-1);render()};
+$("next").onclick=()=>{if(month<today().slice(0,7)){month=shiftM(month,1);render()}};
+
+/* edit */
+const closeEdit=()=>{$("sheet").hidden=true;editId=null};
+$("list").addEventListener("click",e=>{
+  const b=e.target.closest(".ent");if(!b)return;
+  const r=all().find(x=>x.id===b.dataset.id);if(!r)return;
+  editId=r.id;editCat=hasCat(r.kind,r.category)?r.category:"Other";
+  $("eAmt").value=(+r.amount).toFixed(2);$("eDesc").value=r.desc||"";$("eDate").value=r.date;$("eerr").textContent="";
+  chips($("eChips"),editCat,c=>{editCat=c},catsFor(r.kind));
+  $("sheet").hidden=false;
+});
+$("eCancel").onclick=closeEdit;
+$("sheet").addEventListener("click",e=>{if(e.target.id==="sheet")closeEdit()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("sheet").hidden)closeEdit()});
+$("ef").addEventListener("submit",e=>{
+  e.preventDefault();
+  const r=all().find(x=>x.id===editId);if(!r){closeEdit();return}
+  const a=amt($("eAmt").value);if(!a){$("eerr").textContent="Enter an amount above 0.";return}
+  const d=$("eDate").value||r.date;
+  const data={kind:r.kind,date:d,amount:a,category:editCat,desc:$("eDesc").value.trim().slice(0,80),createdAt:r.createdAt||Date.now(),updatedAt:Date.now()};
+  closeEdit();enqueue({t:"set",id:r.id,data});toast("Changes saved");
+});
+$("eDel").onclick=()=>{
+  const r=all().find(x=>x.id===editId);if(!r){closeEdit();return}
+  const {id,...data}=r;closeEdit();
+  enqueue({t:"del",id});
+  toast(`Deleted MVR ${fmt(data.amount)}`,()=>enqueue({t:"set",id,data:{...data,updatedAt:Date.now()}}));
+};
+
+/* export */
+const note=m=>{$("bnote").textContent=m};
+function csv(list){
+  const q=v=>{let s=String(v??"");if(/^[=+\-@]/.test(s))s="'"+s;return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+  const sorted=[...list].sort((a,b)=>a.date.localeCompare(b.date)||(a.createdAt||0)-(b.createdAt||0));
+  return ["Date,Type,Amount (MVR),Category,Description",...sorted.map(r=>[r.date,r.kind==="in"?"Earning":"Spending",(+r.amount).toFixed(2),r.category,r.desc].map(q).join(","))].join("\r\n");
+}
+async function exp(scope){
+  const list=scope==="m"?all().filter(r=>r.date.startsWith(month)):all();
+  if(!list.length){note("Nothing to export yet.");return}
+  const name=scope==="m"?`money-${month}.csv`:`money-all-${today()}.csv`;
+  const blob=new Blob(["\ufeff"+csv(list)],{type:"text/csv;charset=utf-8"});
+  try{
+    const file=new File([blob],name,{type:"text/csv"});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});note(`Exported ${name}`);return}
+  }catch(e){if(e&&e.name==="AbortError"){note("Export cancelled.");return}}
+  try{const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);note(`Downloaded ${name}`)}
+  catch(e){note("Couldn't export here. Try Copy as CSV.")}
+}
+$("exM").onclick=()=>exp("m");
+$("exA").onclick=()=>exp("a");
+$("cp").onclick=async()=>{const l=all();if(!l.length){note("Nothing to copy yet.");return}
+  try{await navigator.clipboard.writeText(csv(l));note(`Copied ${l.length} entries. Paste into Excel or Sheets.`)}catch(e){note("Copy was blocked here. Use Export instead.")}};
+
+/* settings */
+const openSet=()=>{$("sUrl").value=cfg?cfg.url:"";$("sKey").value=cfg?cfg.key:"";$("serr").textContent="";$("sok").textContent=cfg?(lastOk?"Connected.":""):"";$("sOff").hidden=!cfg;$("setSheet").hidden=false};
+const closeSet=()=>{$("setSheet").hidden=true};
+$("sync").onclick=openSet;$("openSet").onclick=openSet;$("setBtn").onclick=openSet;$("sCancel").onclick=closeSet;
+$("setSheet").addEventListener("click",e=>{if(e.target.id==="setSheet")closeSet()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("setSheet").hidden)closeSet()});
+$("sf").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const c={url:$("sUrl").value.trim(),key:$("sKey").value.trim()};
+  $("serr").textContent="";$("sok").textContent="";
+  if(!okUrl(c.url)){$("serr").textContent="That doesn't look like a web app URL. It should start with https://script.google.com/macros/s/ and end with /exec.";return}
+  if(c.key.length<8){$("serr").textContent="Paste the secret key from the script's log.";return}
+  $("sSave").disabled=true;$("sSave").textContent="Testing…";
+  try{
+    const j=await call(c,[]);
+    if(!cfg||cfg.url!==c.url){rows={}}
+    cfg=c;ls.set("mt.cfg",cfg);takeRows(j);errMsg="";persist();
+    $("sok").textContent=`Connected. ${j.rows?j.rows.length:0} entries in your sheet.`;$("sOff").hidden=false;
+    render();sync();setTimeout(closeSet,1200);
+  }catch(err){
+    $("serr").textContent=err.code==="bad_key"?"The secret key doesn't match. Copy it again from the script's log.":err.code==="network"?"Couldn't reach the script. Check the URL, your internet, and that the web app is deployed with access set to Anyone.":"The script answered with an error. Check you deployed the latest version.";
+  }finally{$("sSave").disabled=false;$("sSave").textContent="Connect"}
+});
+$("sOff").onclick=()=>{cfg=null;ls.set("mt.cfg",null);rows={};sheetUrl="";ls.set("mt.sheetUrl","");lastOk=0;errMsg="";persist();closeSet();render();toast("Disconnected from Google Sheet")};
+
+window.addEventListener("online",()=>{errMsg="";sync()});
+window.addEventListener("offline",renderStatus);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")sync()});
+setInterval(()=>{if(document.visibilityState==="visible")sync()},120000);
+
+setTab(tab);
+sync();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body>
+</html>
