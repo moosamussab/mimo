@@ -210,10 +210,10 @@ h2.st{text-align:left;font-size:24px;font-weight:800}
 
 <script>
 {
-const CATS_OUT=[["Food & Drinks","#e6261f"],["Groceries & Home","#00a05a"],["Transport","#0a5cff"],["Bills","#e0a000"],["Subscriptions","#5b4bdb"],["Shopping","#c2369b"],["Health & Care","#00a3ad"],["Fun & Travel","#ff6f3c"],["Other","#6b7280"]];
+const CATS_OUT=[["Food & Drinks","#f08c00"],["Groceries & Home","#8b5e3c"],["Transport","#3d8bfd"],["Bills","#c9a227"],["Subscriptions","#7c4dff"],["Shopping","#e0459b"],["Health & Care","#12a4c4"],["Fun & Travel","#2f4ba8"],["Other","#6b7280"]];
 const LEGACY={"Food":"Food & Drinks","Groceries":"Groceries & Home","Health":"Health & Care","Entertainment":"Fun & Travel"};
 const norm=c=>LEGACY[c]||c;
-const CATS_IN=[["Salary","#00a05a"],["Freelance","#0a5cff"],["Gifts","#ff6f3c"],["Refunds","#00a3ad"],["Other","#6b7280"]];
+const CATS_IN=[["Salary","#3d8bfd"],["Freelance","#7c4dff"],["Gifts","#e0459b"],["Refunds","#12a4c4"],["Other","#6b7280"]];
 const catsFor=k=>k==="in"?CATS_IN:CATS_OUT, hasCat=(k,c)=>catsFor(k).some(x=>x[0]===c);
 const COL=Object.fromEntries([...CATS_OUT,...CATS_IN]), colr=c=>COL[c]||"#6b7280";
 const $=id=>document.getElementById(id);
