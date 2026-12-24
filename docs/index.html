@@ -155,10 +155,10 @@ a.ghost{display:inline-flex;align-items:center;text-decoration:none;color:var(--
   </form>
 </div>
 <div class="sheet" id="setSheet" hidden>
-  <form id="sf" autocomplete="off">
+  <form id="sf" autocomplete="on" action="#" method="post">
     <h3>Google Sheet connection</h3>
-    <label class="lbl">Web app URL<input id="sUrl" class="field" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec"></label>
-    <label class="lbl">Secret key<input id="sKey" class="field" autocapitalize="off" spellcheck="false"></label>
+    <label class="lbl">Web app URL<input id="sUrl" name="username" autocomplete="username" class="field" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec"></label>
+    <label class="lbl">Secret key<input id="sKey" name="password" type="password" autocomplete="current-password" class="field" autocapitalize="off" spellcheck="false"></label>
     <p class="err" id="serr"></p><p class="okmsg" id="sok"></p>
     <div class="row"><button type="button" class="ghost danger" id="sOff">Disconnect</button><span class="row"><button type="button" class="ghost" id="sCancel">Close</button><button class="primary" type="submit" id="sSave">Connect</button></span></div>
   </form>
