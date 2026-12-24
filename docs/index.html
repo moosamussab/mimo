@@ -100,11 +100,13 @@ a.ghost{display:inline-flex;align-items:center;text-decoration:none;color:var(--
 .toast[hidden]{display:none}
 .toast button{background:none;border:0;color:inherit;font-weight:800;text-decoration:underline;min-height:36px;padding:0 8px}
 #addSec{display:flex;flex-direction:column;padding-bottom:8px}#addSec[hidden]{display:none}
-#f{flex:1;display:flex;flex-direction:column}
-#f .amt{flex:1;align-items:center;min-height:110px}
-#f .amt input{font-size:clamp(44px,14vw,64px)}
+#f{flex:1;display:flex;flex-direction:column;gap:12px;background:none;padding:0;border-radius:0}
+#f .amt{flex:1;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;padding:12px 0;min-height:130px}
+#f .amt span{font-size:15px;letter-spacing:.02em}
+#f .amt input{flex:none;text-align:center;font-size:clamp(56px,18vw,84px);line-height:1.05}
+#f .panel{display:grid;gap:12px;background:var(--card);border-radius:20px;padding:16px}
 .peek{margin:4px auto 0;border:0;background:none;color:var(--mute);font-weight:600;font-size:14px;min-height:40px;padding:8px 16px 0;display:inline-flex;gap:6px;align-items:center}
-html{scroll-snap-type:y proximity}#monSec{scroll-snap-align:start}
+
 .shead{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
 h2.st{text-align:left;font-size:24px;font-weight:800}
 .seg{display:inline-flex;background:var(--card);border-radius:12px;padding:3px;gap:3px}
@@ -143,11 +145,13 @@ h2.st{text-align:left;font-size:24px;font-weight:800}
 
   <section class="band" id="addSec">
     <form id="f" autocomplete="off">
-      <label class="amt"><span>MVR</span><input id="amount" inputmode="decimal" placeholder="0.00" aria-label="Amount in MVR"></label>
+      <label class="amt"><span>MVR</span><input id="amount" inputmode="decimal" placeholder="0" aria-label="Amount in MVR"></label>
+      <div class="panel">
       <div class="chips" id="chips" role="radiogroup" aria-label="Category"></div>
       <input id="desc" class="field" maxlength="80" placeholder="What was it? (e.g. lunch, taxi)" aria-label="Description">
       <div class="row"><input id="date" class="field" type="date" aria-label="Date"><button class="primary" type="submit">Add</button></div>
       <p class="err" id="ferr"></p>
+      </div>
     </form>
     <button type="button" class="peek" id="peek">See this month <span aria-hidden="true">↓</span></button>
   </section>
