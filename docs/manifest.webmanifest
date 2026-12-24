@@ -1,7 +1,7 @@
 {
-  "name": "Money Tracker",
-  "short_name": "Money",
-  "description": "Track spending and earnings in MVR.",
+  "name": "JAM",
+  "short_name": "JAM",
+  "description": "Just Another Money tracker. Track spending and earnings in MVR.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

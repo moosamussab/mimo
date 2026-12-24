@@ -1,6 +1,6 @@
-# Money Tracker: notes for Claude
+# JAM: notes for Claude
 
-Mussab's personal spending and earnings tracker (MVR). It's a home-screen web app on iPhone. He prefers short, direct answers.
+**JAM** (Just Another Money tracker) is Mussab's personal spending and earnings tracker (MVR). It's a home-screen web app on iPhone. He prefers short, direct answers.
 
 ## How it works
 - **App:** `docs/index.html` is a single file with all the HTML, CSS and JS. It's served by **GitHub Pages** from `main` → `/docs` at https://moosamussab.github.io/money-tracker/
@@ -20,6 +20,7 @@ Mussab's personal spending and earnings tracker (MVR). It's a home-screen web ap
 - Dark mode is neutral black and grey (bg `#0a0a0a`, cards `#121212`) with no blue tint.
 - There's no "amount left" or net figure. He removed it on purpose, so don't add it back unless asked.
 - The month total must not be visible on the first screen.
+- The app's name is **JAM** everywhere people see it. The repo name, web address and `mt.` storage keys stay as they are, because changing them would break the installed app or lose saved data.
 - Keep categories few and broad. This app is personal and unrelated to Studio Blank.
 
 ## Shipping a change

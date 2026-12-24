@@ -1,5 +1,5 @@
 /**
- * Money Tracker — Google Sheets backend
+ * JAM — Google Sheets backend
  *
  * Paste this into your Google Sheet: Extensions → Apps Script → replace everything → Save.
  * Then run `setup` once (it creates the "Entries" tab and your secret key),
@@ -31,7 +31,7 @@ function resetKey() {
 }
 
 function doGet() {
-  return json_({ ok: true, message: 'Money Tracker backend is running.' });
+  return json_({ ok: true, message: 'JAM backend is running.' });
 }
 
 function doPost(e) {

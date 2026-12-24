@@ -1,6 +1,6 @@
-# Money Tracker
+# JAM
 
-Personal spending and earnings tracker (MVR). It runs as a home-screen web app hosted on GitHub Pages, and your data lives in your own Google Sheet.
+**Just Another Money tracker.** A personal spending and earnings tracker (MVR). It runs as a home-screen web app hosted on GitHub Pages, and your data lives in your own Google Sheet.
 
 ```
 docs/          the app (published by GitHub Pages)
@@ -19,7 +19,7 @@ The repo is public, so the app's code is visible to anyone, but no data is store
 Every update pushed to `main` goes live automatically.
 
 ### 2. Google Sheet (your data)
-1. Create a new Google Sheet and name it **Money Tracker**.
+1. Create a new Google Sheet and name it **JAM**.
 2. **Extensions → Apps Script.** Delete what's there, paste all of `apps-script/Code.gs`, then click **Save**.
 3. In the toolbar's function menu pick **setup**, then click **Run**.
    - Google asks for permission: **Review permissions →** your account **→ Advanced → Go to … (unsafe) → Allow**. This is normal for your own scripts.

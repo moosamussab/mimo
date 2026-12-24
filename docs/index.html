@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Money Tracker</title>
+<title>JAM</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -11,12 +11,12 @@
 <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Money">
+<meta name="apple-mobile-web-app-title" content="JAM">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-/* Money Tracker — standalone build (GitHub Pages + Google Sheets via Apps Script)
+/* JAM (Just Another Money tracker) — standalone build (GitHub Pages + Google Sheets via Apps Script)
    VOICE: calm, quick, personal money tool — thumb-first, no clutter.
    IDEA: a transit map of the month — each category is a coloured line, each purchase a stop.
    PICTURE: the add form up top, then the month's total and one thick coloured "line" split by category.
@@ -140,7 +140,7 @@ h2.st{text-align:left;font-size:24px;font-weight:800}
 </head>
 <body>
 <div class="wrap">
-  <header class="band top"><h1 class="sr">Money tracker</h1><div class="tabs" role="tablist" aria-label="View"><button role="tab" data-k="out" aria-selected="true">Spending</button><button role="tab" data-k="in" aria-selected="false">Earnings</button><button role="tab" data-k="stats" aria-selected="false">Analytics</button></div><button id="sync" class="pill warn" type="button" aria-label="Sync status, open settings">Connecting…</button></header>
+  <header class="band top"><h1 class="sr">JAM</h1><div class="tabs" role="tablist" aria-label="View"><button role="tab" data-k="out" aria-selected="true">Spending</button><button role="tab" data-k="in" aria-selected="false">Earnings</button><button role="tab" data-k="stats" aria-selected="false">Analytics</button></div><button id="sync" class="pill warn" type="button" aria-label="Sync status, open settings">Connecting…</button></header>
 
   <section class="band" id="connect" hidden style="padding-bottom:0"><div class="banner"><b>Connect your Google Sheet</b><span>Until then, entries stay on this phone only.</span><button class="primary" type="button" id="openSet">Connect</button></div></section>
 
@@ -474,7 +474,7 @@ function csv(list){
 async function exp(scope){
   const list=scope==="m"?all().filter(r=>r.date.startsWith(month)):all();
   if(!list.length){note("Nothing to export yet.");return}
-  const name=scope==="m"?`money-${month}.csv`:`money-all-${today()}.csv`;
+  const name=scope==="m"?`jam-${month}.csv`:`jam-all-${today()}.csv`;
   const blob=new Blob(["\ufeff"+csv(list)],{type:"text/csv;charset=utf-8"});
   try{
     const file=new File([blob],name,{type:"text/csv"});
