@@ -99,6 +99,8 @@ a.ghost{display:inline-flex;align-items:center;text-decoration:none;color:var(--
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 10px 10px 18px;border-radius:14px;display:flex;gap:12px;align-items:center;font-weight:600;z-index:10;max-width:calc(100% - 32px)}
 .toast[hidden]{display:none}
 .toast button{background:none;border:0;color:inherit;font-weight:800;text-decoration:underline;min-height:36px;padding:0 8px}
+#addSec{display:flex;flex-direction:column}#addSec[hidden]{display:none}
+.peek{margin:auto auto 0;border:0;background:none;color:var(--mute);font-weight:600;font-size:14px;min-height:44px;padding:16px 16px 0;display:inline-flex;gap:6px;align-items:center}
 .shead{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
 h2.st{text-align:left;font-size:24px;font-weight:800}
 .seg{display:inline-flex;background:var(--card);border-radius:12px;padding:3px;gap:3px}
@@ -143,6 +145,7 @@ h2.st{text-align:left;font-size:24px;font-weight:800}
       <div class="row"><input id="date" class="field" type="date" aria-label="Date"><button class="primary" type="submit">Add</button></div>
       <p class="err" id="ferr"></p>
     </form>
+    <button type="button" class="peek" id="peek">See this month <span aria-hidden="true">↓</span></button>
   </section>
 
   <section class="band" id="monSec">
@@ -277,6 +280,11 @@ async function sync(){
 }
 function enqueue(op){queue.push(op);persist();render();scheduleSync(400)}
 
+function fitAdd(){
+  const a=$("addSec");if(!a||a.hidden)return;
+  const top=Math.round(a.getBoundingClientRect().top+window.scrollY);
+  a.style.minHeight=`calc(100svh - ${top}px)`;
+}
 function renderStatus(){
   const n=queue.length,on=navigator.onLine!==false;let t,cls;
   if(!cfg){t=n?`${n} on this phone only`:"Not connected";cls="warn"}
@@ -292,6 +300,7 @@ function renderStatus(){
     ?"Not connected to your Google Sheet yet, so entries are only on this phone. Connect it in Google Sheet settings."
     :n?`${n} change${n>1?"s are":" is"} kept on this phone and will upload to your Google Sheet automatically.`
     :"Every entry is saved in your Google Sheet. Exports are an extra copy if you want one.";
+  fitAdd();
 }
 
 function render(){
@@ -494,6 +503,8 @@ $("sOff").onclick=()=>{cfg=null;ls.set("mt.cfg",null);rows={};sheetUrl="";ls.set
 
 window.addEventListener("online",()=>{errMsg="";sync()});
 window.addEventListener("offline",renderStatus);
+window.addEventListener("resize",fitAdd);
+$("peek").onclick=()=>$("monSec").scrollIntoView({behavior:"smooth",block:"start"});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")sync()});
 setInterval(()=>{if(document.visibilityState==="visible")sync()},120000);
 

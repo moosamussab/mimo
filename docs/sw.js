@@ -1,7 +1,7 @@
 // Money Tracker service worker: lets the app open offline.
 // The app page is fetched fresh when online (so updates show up right away)
 // and served from cache when offline. Google Sheet calls are never cached.
-const CACHE = "mt-v8";
+const CACHE = "mt-v9";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", (e) => {
