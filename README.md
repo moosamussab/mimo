@@ -14,7 +14,7 @@ The repo is public, so the app's code is visible to anyone, but no data is store
 ### 1. GitHub Pages (hosting)
 1. In this repo: **Settings → Pages**.
 2. Under **Build and deployment**: Source **Deploy from a branch**, Branch **main**, folder **/docs**, then click **Save**.
-3. After about a minute the page shows your link: `https://<your-username>.github.io/money-tracker/`
+3. After about a minute the page shows your link: `https://<your-username>.github.io/jam/`
 
 Every update pushed to `main` goes live automatically.
 
