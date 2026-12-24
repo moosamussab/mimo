@@ -1,9 +1,9 @@
-# JAM: notes for Claude
+# MIMO: notes for Claude
 
-**JAM** (Just Another Money tracker) is Mussab's personal spending and earnings tracker (MVR). It's a home-screen web app on iPhone. He prefers short, direct answers.
+**MIMO** (Money In, Money Out) is Mussab's personal spending and earnings tracker (MVR). It's a home-screen web app on iPhone. He prefers short, direct answers.
 
 ## How it works
-- **App:** `docs/index.html` is a single file with all the HTML, CSS and JS. It's served by **GitHub Pages** from `main` → `/docs` at https://moosamussab.github.io/jam/
+- **App:** `docs/index.html` is a single file with all the HTML, CSS and JS. It's served by **GitHub Pages** from `main` → `/docs` at https://moosamussab.github.io/mimo/
 - **Data:** stored in Mussab's own **Google Sheet** through an Apps Script web app (`apps-script/Code.gs`). The app POSTs `{key, ops}` and gets all rows back. The URL and secret key are entered in the app and kept in localStorage. Never put them in the repo.
 - **Offline:** changes queue in localStorage (`mt.queue`) and sync when back online. `docs/sw.js` caches the app shell.
 - **PWA files:** `docs/manifest.webmanifest`, `docs/icon-192.png`, `docs/icon-512.png`, `docs/apple-touch-icon.png` (wallet icon).
@@ -20,7 +20,7 @@
 - Dark mode is neutral black and grey (bg `#0a0a0a`, cards `#121212`) with no blue tint.
 - There's no "amount left" or net figure. He removed it on purpose, so don't add it back unless asked.
 - The month total must not be visible on the first screen.
-- The app's name is **JAM** everywhere, including the repo (`jam`, renamed from `money-tracker`) and web address. The `mt.` storage keys stay as they are, because changing them would lose saved data. Renaming the repo again would break the installed app, because GitHub Pages does not redirect old addresses.
+- The app's name is **MIMO** everywhere, including the repo (`mimo`, renamed from `money-tracker`) and web address. The `mt.` storage keys stay as they are, because changing them would lose saved data. Renaming the repo again would break the installed app, because GitHub Pages does not redirect old addresses.
 - Keep categories few and broad. This app is personal and unrelated to Studio Blank.
 
 ## Shipping a change

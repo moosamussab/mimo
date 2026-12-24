@@ -1,7 +1,7 @@
 {
-  "name": "JAM",
-  "short_name": "JAM",
-  "description": "Just Another Money tracker. Track spending and earnings in MVR.",
+  "name": "MIMO",
+  "short_name": "MIMO",
+  "description": "Money In, Money Out. Track spending and earnings in MVR.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

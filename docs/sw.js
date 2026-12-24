@@ -1,4 +1,4 @@
-// JAM service worker: lets the app open offline.
+// MIMO service worker: lets the app open offline.
 // The app page is fetched fresh when online (so updates show up right away)
 // and served from cache when offline. Google Sheet calls are never cached.
 const CACHE = "mt-v13";
